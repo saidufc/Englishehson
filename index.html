@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Speaking Trainer</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#0f172a;
+  color:white;
+  padding:16px;
+}
+h1{text-align:center;color:#38bdf8}
+input{
+  width:100%;
+  box-sizing:border-box;
+  padding:15px;
+  border-radius:14px;
+  border:0;
+  font-size:17px;
+  margin-bottom:16px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+}
+.card{
+  background:#1e293b;
+  border:1px solid #334155;
+  padding:16px;
+  border-radius:18px;
+  box-shadow:0 5px 15px #0006;
+}
+.eng{font-size:26px;color:#facc15;font-weight:bold}
+.read{color:#38bdf8;margin-top:6px}
+.ru{margin-top:6px}
+.tj{margin-top:6px;color:#cbd5e1}
+.example{margin-top:8px;color:#94a3b8;font-size:15px}
+.buttons{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:12px;
+}
+button{
+  padding:12px;
+  border:0;
+  border-radius:12px;
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+}
+.listen{background:#22c55e}
+.mic{background:#0ea5e9}
+.result{
+  margin-top:10px;
+  padding:10px;
+  border-radius:10px;
+  background:#0f172a;
+  font-size:15px;
+}
+.good{color:#22c55e}
+.mid{color:#facc15}
+.bad{color:#ef4444}
+
+@media(min-width:600px){
+  .grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+
+<h1>English Speaking Trainer</h1>
+
+<input id="search" placeholder="Поиск слова..." oninput="showWords()">
+
+<div class="grid" id="list"></div>
+
+<script>
+const words = [
+["I","ай","я","ман","I am ready"],
+["You","ю","ты / вы","ту / шумо","You are good"],
+["He","хи","он","ӯ","He is here"],
+["She","ши","она","вай / ӯ","She is busy"],
+["We","ви","мы","мо","We are together"],
+["They","зэй","они","онҳо","They are coming"],
+["Hello","хэлоу","привет","салом","Hello my friend"],
+["Hi","хай","привет","салом","Hi, how are you?"],
+["Goodbye","гудбай","пока","хайр","Goodbye, see you"],
+["Please","плиз","пожалуйста","илтимос","Please help me"],
+["Thanks","сэнкс","спасибо","раҳмат","Thanks a lot"],
+["Sorry","сори","извини","мебахшед","Sorry, I am late"],
+["Yes","йес","да","ҳа","Yes, I can"],
+["No","ноу","нет","не","No, thanks"],
+["Okay","оукей","хорошо","хуб","Okay, let's go"],
+["What","вот","что","чӣ","What is this?"],
+["Where","вэа","где","дар куҷо","Where are you?"],
+["When","вэн","когда","кай","When will you come?"],
+["Why","вай","почему","чаро","Why not?"],
+["Who","ху","кто","кӣ","Who are you?"],
+["How","хау","как","чӣ хел","How are you?"],
+["Want","вонт","хотеть","хостан","I want water"],
+["Need","нид","нужно","лозим","I need help"],
+["Have","хэв","иметь","доштан","I have money"],
+["Go","гоу","идти","рафтан","Let's go"],
+["Come","кам","приходить","омадан","Come here"],
+["Speak","спик","говорить","гап задан","I speak English"],
+["Know","ноу","знать","донистан","I know"],
+["Think","синк","думать","фикр кардан","I think so"],
+["Like","лайк","нравиться","маъқул","I like it"],
+["Love","лав","любить","дӯст доштан","I love this"],
+["Work","ворк","работать","кор кардан","I work today"],
+["Live","лив","жить","зиндагӣ кардан","I live here"],
+["Learn","лёрн","учить","омӯхтан","I learn English"],
+["Understand","андерстэнд","понимать","фаҳмидан","I understand"],
+["Repeat","рипит","повторить","такрор кардан","Repeat please"],
+["Help","хэлп","помогать","ёрӣ додан","Help me please"],
+["Open","оупэн","открыть","кушодан","Open the door"],
+["Close","клоуз","закрыть","пӯшидан","Close the door"],
+["Buy","бай","купить","харидан","I want to buy"],
+["Sell","сэл","продавать","фурӯхтан","I sell shoes"],
+["Today","тудэй","сегодня","имрӯз","Today is good"],
+["Tomorrow","тумороу","завтра","пагоҳ","See you tomorrow"],
+["Now","нау","сейчас","ҳозир","Come now"],
+["Later","лэйтэр","позже","баъдтар","Talk later"],
+["Morning","морнинг","утро","субҳ","Good morning"],
+["Night","найт","ночь","шаб","Good night"],
+["Home","хоум","дом","хона","I am at home"],
+["Shop","шоп","магазин","мағоза","I am in the shop"],
+["Phone","фоун","телефон","телефон","My phone is here"],
+["Money","мани","деньги","пул","I need money"],
+["Card","кард","карта","корт","Can I pay by card?"],
+["Cash","кэш","наличные","нақд","I pay cash"],
+["Food","фуд","еда","хӯрок","I want food"],
+["Water","вотэр","вода","об","I need water"],
+["Car","кар","машина","мошин","My car is outside"],
+["Friend","фрэнд","друг","дӯст","He is my friend"],
+["Good","гуд","хороший","хуб","Very good"],
+["Bad","бэд","плохой","бад","This is bad"],
+["Big","биг","большой","калон","Big size"],
+["Small","смол","маленький","хурд","Small size"],
+["New","нью","новый","нав","New shoes"],
+["Old","оулд","старый","кӯҳна","Old phone"],
+["Easy","изи","легко","осон","English is easy"],
+["Hard","хард","трудно","душвор","It is hard"],
+["Fast","фаст","быстро","тез","Go fast"],
+["Slow","слоу","медленно","оҳиста","Speak slow"],
+["Beautiful","бьютифул","красивый","зебо","Very beautiful"],
+["Cheap","чип","дешёвый","арзон","It is cheap"],
+["Expensive","экспэнсив","дорогой","қимат","It is expensive"],
+["Free","фри","свободный / бесплатно","озод / бепул","Are you free?"],
+["Busy","бизи","занят","банд","I am busy"],
+["Ready","рэди","готов","тайёр","I am ready"],
+["Right","райт","правильно / направо","дуруст / рост","You are right"],
+["Left","лэфт","лево","чап","Turn left"],
+["Here","хиа","здесь","ин ҷо","I am here"],
+["There","зэа","там","он ҷо","Go there"]
+];
+
+const list = document.getElementById("list");
+
+function speak(text){
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "en-US";
+  voice.rate = 0.75;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(voice);
+}
+
+function checkSpeech(correctWord, readText, id){
+  const resultBox = document.getElementById("result-" + id);
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if(!SpeechRecognition){
+    resultBox.innerHTML = "<span class='bad'>На этом браузере микрофон-проверка не работает. Открой через Chrome.</span>";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  resultBox.innerHTML = "🎤 Говори сейчас...";
+
+  recognition.start();
+
+  recognition.onresult = function(event){
+    const userSpeech = event.results[0][0].transcript.toLowerCase().trim();
+    const correct = correctWord.toLowerCase().trim();
+
+    if(userSpeech === correct){
+      resultBox.innerHTML = `
+        <span class="good">✅ Правильно!</span><br>
+        Ты сказал: <b>${userSpeech}</b>
+      `;
+    } else if(userSpeech.includes(correct) || correct.includes(userSpeech)){
+      resultBox.innerHTML = `
+        <span class="mid">🟡 Почти правильно.</span><br>
+        Ты сказал: <b>${userSpeech}</b><br>
+        Правильно: <b>${correctWord}</b><br>
+        Читать: <b>${readText}</b>
+      `;
+    } else {
+      resultBox.innerHTML = `
+        <span class="bad">❌ Неправильно.</span><br>
+        Ты сказал: <b>${userSpeech}</b><br>
+        Правильно: <b>${correctWord}</b><br>
+        Как читать: <b>${readText}</b><br>
+        Нажми 🔊 и повтори ещё раз.
+      `;
+    }
+  };
+
+  recognition.onerror = function(){
+    resultBox.innerHTML = "<span class='bad'>Ошибка микрофона. Разреши доступ к микрофону.</span>";
+  };
+}
+
+function showWords(){
+  const q = document.getElementById("search").value.toLowerCase();
+  list.innerHTML = "";
+
+  words
+  .filter(w => w.join(" ").toLowerCase().includes(q))
+  .forEach((w, i) => {
+    list.innerHTML += `
+      <div class="card">
+        <div class="eng">${w[0]}</div>
+        <div class="read">Как читать: ${w[1]}</div>
+        <div class="ru">Русский: ${w[2]}</div>
+        <div class="tj">Тоҷикӣ: ${w[3]}</div>
+        <div class="example">Пример: ${w[4]}</div>
+
+        <div class="buttons">
+          <button class="listen" onclick="speak('${w[0]}')">🔊 Слушать</button>
+          <button class="mic" onclick="checkSpeech('${w[0]}','${w[1]}','${i}')">🎤 Сказать</button>
+        </div>
+
+        <div class="result" id="result-${i}">
+          Нажми 🎤 и произнеси слово.
+        </div>
+      </div>
+    `;
+  });
+}
+
+showWords();
+</script>
+
+</body>
+</html>
